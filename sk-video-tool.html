@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050911">
+  <title>SK Video Tool — Stretch Video Without Re-encoding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Myanmar:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== INEASY DESIGN TOKENS ===== */
+    :root {
+      color-scheme: dark;
+      --bg: #050911;
+      --bg-2: #080e1a;
+      --surface: #0b1424;
+      --accent: #5b8cff;
+      --on-accent: #ffffff;
+      --ink-1000: #03060c;
+      --ink-950: var(--bg);
+      --ink-900: var(--bg-2);
+      --ink-850: var(--surface);
+      --ink-800: #0f1a2e;
+      --ink-700: #16243d;
+      --ink-600: #20314f;
+      --line: rgba(130, 165, 235, 0.13);
+      --line-strong: rgba(130, 165, 235, 0.24);
+      --blue-600: #2759db;
+      --blue-500: #346ff5;
+      --blue-400: var(--accent);
+      --blue-300: #8fb2ff;
+      --blue-200: #bcd0ff;
+      --cyan-300: #66d9ff;
+      --blue-wash: rgba(91, 140, 255, 0.1);
+      --blue-wash-strong: rgba(91, 140, 255, 0.18);
+      --text: #eaf1ff;
+      --text-2: #a9b8d2;
+      --text-3: #7f91b0;
+      --ok: #3ddba7;
+      --ok-wash: rgba(61, 219, 167, 0.1);
+      --warn: #f2b84b;
+      --warn-wash: rgba(242, 184, 75, 0.1);
+      --err: #ff6b84;
+      --err-wash: rgba(255, 107, 132, 0.1);
+      --font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
+      --fw-head: 500;
+      --font-logo: 'Unbounded', 'Onest', system-ui, sans-serif;
+      --font-text: 'Onest', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --fs-xs: 0.75rem;
+      --fs-sm: 0.9375rem;
+      --fs-md: 1rem;
+      --fs-lg: 1.125rem;
+      --fs-h2: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem);
+      --fs-h1: clamp(1.9rem, 1rem + 2.7vw, 3rem);
+      --fs-hero: clamp(1.2rem, 0.1rem + 5.9vw, 3rem);
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 18px;
+      --r-xl: 24px;
+      --r-pill: 999px;
+      --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -28px rgba(0, 0, 0, 0.75);
+      --shadow-pop: 0 24px 64px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--line);
+      --glow-primary: 0 10px 28px -10px rgba(52, 111, 245, 0.7);
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+      --t-fast: 140ms;
+      --t-med: 240ms;
+      --gutter: clamp(16px, 4vw, 40px);
+      --page-max: 1240px;
+      --header-h: 64px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --card: rgb(11 20 36 / 0.72);
+      --edge: linear-gradient(150deg, rgb(143 178 255 / 0.55), rgb(143 178 255 / 0.08) 38%, rgb(143 178 255 / 0.05) 62%, rgb(102 217 255 / 0.38));
+      --tab: rgb(143 178 255 / 0.15);
+      --tint: rgb(91 140 255 / 0.06);
+      --tint-line: rgb(91 140 255 / 0.22);
+      --tint-2: rgb(91 140 255 / 0.12);
+      --page-light: radial-gradient(64vw 54vh at 86% -12%, rgb(52 111 245 / 0.34), transparent 66%),
+                    radial-gradient(46vw 46vh at 4% 6%, rgb(102 217 255 / 0.1), transparent 66%),
+                    radial-gradient(80vw 44vh at 50% 112%, rgb(39 89 219 / 0.26), transparent 70%);
+      --drop: rgb(3 6 12 / 0.5);
+      --track: rgb(130 165 235 / 0.03);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      background: var(--ink-950);
+      color: var(--text);
+      font: 400 var(--fs-md) / 1.55 var(--font-text);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: var(--fw-head);
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    p { text-wrap: pretty; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--blue-300); text-decoration: none; }
+    a:hover { color: var(--blue-200); }
+    img, svg, video { max-width: 100%; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--blue-400); outline-offset: 2px; border-radius: 6px; }
+    ::selection { background: rgb(var(--blue-400-rgb) / 0.4); }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--blue-300);
+      font: 500 var(--fs-xs) / 1 var(--font-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app-shell {
+      position: relative;
+      min-height: 100vh;
+      background: var(--ink-950);
+      background-image: var(--page-light);
+      background-attachment: fixed;
+    }
+    .app-main {
+      width: min(100% - 2 * var(--gutter), var(--page-max));
+      margin-inline: auto;
+      padding: 32px 0 120px;
+    }
+
+    /* ===== TOP BAR ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--gutter);
+      background: rgba(5, 9, 17, 0.8);
+      backdrop-filter: blur(16px) saturate(1.3);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-logo);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .topbar-badge {
+      font: 500 var(--fs-xs) / 1 var(--font-mono);
+      color: var(--blue-300);
+      background: var(--blue-wash);
+      padding: 6px 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--tint-line);
+    }
+
+    /* ===== HERO ===== */
+    .home-hero {
+      display: grid;
+      gap: 32px;
+      padding: 48px 0 64px;
+      text-align: center;
+    }
+    .home-hero-copy {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+    .home-hero h1 {
+      font-size: var(--fs-hero);
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .home-hero .accent {
+      color: var(--blue-300);
+    }
+    .home-intro {
+      font-size: var(--fs-lg);
+      color: var(--text-2);
+      max-width: 540px;
+      margin: 0 auto 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: var(--r-md);
+      font-weight: 600;
+      font-size: var(--fs-md);
+      border: 1px solid transparent;
+      transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--blue-400), var(--blue-600));
+      color: var(--on-accent);
+      box-shadow: var(--glow-primary);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #5388ff, #2f64e8);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--text-2);
+    }
+    .btn-ghost:hover {
+      border-color: var(--blue-300);
+      color: var(--text);
+    }
+
+    /* ===== STATS ROW ===== */
+    .home-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .stat h2 {
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stat small {
+      display: block;
+      margin-top: 4px;
+      font-size: var(--fs-xs);
+      color: var(--text-3);
+    }
+
+    /* ===== PROCESS PANEL ===== */
+    .patch-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      padding: clamp(24px, 4vw, 40px);
+      box-shadow: var(--shadow-panel);
+      backdrop-filter: blur(12px);
+    }
+    .patch-title {
+      font-size: var(--fs-h1);
+      margin-bottom: 12px;
+    }
+    .patch-title .accent {
+      color: var(--blue-300);
+    }
+    .patch-sub {
+      color: var(--text-2);
+      margin-bottom: 28px;
+      font-size: var(--fs-lg);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      border: 2px dashed var(--line-strong);
+      border-radius: var(--r-lg);
+      background: var(--drop);
+      padding: 48px 24px;
+      text-align: center;
+      transition: border-color var(--t-med) var(--ease), background var(--t-med) var(--ease);
+      cursor: pointer;
+    }
+    .dropzone:hover {
+      border-color: var(--blue-300);
+      background: var(--blue-wash);
+    }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .dropzone-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .dropzone strong {
+      display: block;
+      font-size: var(--fs-lg);
+      margin-bottom: 6px;
+    }
+    .dropzone small {
+      color: var(--text-3);
+      font-size: var(--fs-sm);
+    }
+
+    /* Progress / result area */
+    .result-area {
+      margin-top: 28px;
+      padding: 20px;
+      border-radius: var(--r-lg);
+      background: var(--tint);
+      border: 1px solid var(--tint-line);
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .result-label {
+      font-size: var(--fs-sm);
+      color: var(--text-2);
+    }
+    .result-label strong {
+      color: var(--text);
+    }
+    .strip {
+      height: 8px;
+      border-radius: 4px;
+      margin: 8px 0;
+      background: repeating-linear-gradient(90deg, var(--accent) 0 14px, transparent 14px 18px);
+      width: 50%;
+      transition: width 0.6s var(--ease);
+    }
+    .strip.on { width: 100%; }
+
+    .msg {
+      margin-top: 16px;
+      font-size: var(--fs-sm);
+      color: var(--text-2);
+      min-height: 1.5em;
+    }
+
+    .download-btn {
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      color: var(--text-3);
+      font-size: var(--fs-sm);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .home-hero { padding: 32px 0 40px; }
+      .hero-actions { flex-direction: column; }
+      .btn { width: 100%; }
+      .home-stats { grid-template-columns: 1fr; }
+      .result-row { flex-direction: column; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+
+    .connect-section{margin-top:64px;text-align:center}
+    .connect-section h2{font-size:var(--fs-h2);margin-bottom:8px}
+    .connect-section>p.sub{color:var(--text-2);margin-bottom:28px}
+    .connect-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:640px;margin:0 auto;text-align:left}
+    .connect-card{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);color:var(--text)}
+    .connect-card:hover{border-color:var(--blue-300);color:var(--text)}
+    .connect-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-md);background:var(--blue-wash);border:1px solid var(--tint-line);flex-shrink:0}
+    .connect-info{flex:1;min-width:0}
+    .connect-info strong{display:block}
+    .connect-info small{display:block;font:var(--fs-xs) var(--font-mono);color:var(--text-3)}
+    .connect-arrow{color:var(--blue-300);font-size:1.2rem}
+    .visitor-counter{display:inline-flex;gap:10px;padding:8px 18px;background:var(--blue-wash);border:1px solid var(--tint-line);border-radius:var(--r-pill);margin-bottom:14px;font-family:var(--font-mono)}
+    .vc-num{color:var(--blue-300);font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-mark">SK</span>
+        <span>SK Video Tool</span>
+      </a>
+      <span class="topbar-badge">No re-encode · 2× duration</span>
+    </header>
+
+    <main class="app-main">
+      <!-- HERO -->
+      <section class="home-hero">
+        <div class="home-hero-copy">
+          <h1>
+            Stretch your video to <span class="accent">2× duration</span>
+            <br>without re-encoding
+          </h1>
+          <p class="home-intro">
+            SK Video Tool doubles the length of your MP4 or MOV file while keeping every original frame. 
+            The file never leaves your device.
+          </p>
+          <div class="hero-actions">
+            <a href="#patchSection" class="btn btn-primary">
+              <span>⚡</span> Process a video
+            </a>
+            <a href="#connect" class="btn btn-ghost">
+              Follow SK
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="home-stats">
+        <article class="stat">
+          <h2>Video duration</h2>
+          <p class="stat-num">2×</p>
+          <small>Exactly doubled</small>
+        </article>
+        <article class="stat">
+          <h2>Re-encoding</h2>
+          <p class="stat-num">None</p>
+          <small>Original frames kept</small>
+        </article>
+        <article class="stat">
+          <h2>Privacy</h2>
+          <p class="stat-num">100%</p>
+          <small>File stays on device</small>
+        </article>
+      </section>
+
+      <!-- PROCESS SECTION -->
+      <section class="patch-panel" id="patchSection">
+        <h1 class="patch-title">
+          Get your video ready for <span class="accent">TikTok</span>
+        </h1>
+        <p class="patch-sub">
+          Pick an MP4 or MOV file. SK doubles its duration by patching the container — no re-encoding, no quality loss.
+        </p>
+
+        <!-- DROPZONE -->
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov">
+          <span class="dropzone-icon">📁</span>
+          <strong>Choose a video file</strong>
+          <small>MP4 or MOV · Max size depends on your device</small>
+        </div>
+
+        <!-- RESULT AREA -->
+        <div class="result-area" id="resultArea" hidden>
+          <div class="result-row">
+            <span class="result-label">Original duration: <strong id="origDuration">—</strong></span>
+            <span class="result-label">Stretched duration: <strong id="newDuration">—</strong></span>
+          </div>
+          <div class="strip" id="strip"></div>
+          <p class="msg" id="msg" role="status"></p>
+          <button class="btn btn-primary download-btn" id="downloadBtn" hidden>
+            💾 Save stretched video
+          </button>
+        </div>
+      </section>
+
+      <section class="connect-section" id="connect">
+        <p class="eyebrow">Follow / Contact</p>
+        <h2>SK နဲ့ ချိတ်ဆက်ပါ</h2>
+        <p class="sub">မေးခွန်းများ၊ feedback သို့မဟုတ် update အသစ်များအတွက် ဆက်သွယ်ပါ။</p>
+        <div class="connect-grid">
+          <a class="connect-card" href="https://t.me/Sk_2004p" target="_blank" rel="noopener noreferrer"><span class="connect-icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#26A5E4"/><path fill="#fff" d="M5 11.8l12-4.9c.7-.3 1.2.2 1 1.2l-1.9 9c-.1.7-.6.8-1.1.5l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3 5.500-5c.2-.2 0-.3-.4-.1l-6.800 4.3-2.9-.9c-.6-.2-.6-.6.5-.6z"/></svg></span><span class="connect-info"><strong>Telegram</strong><small>@Sk_2004p</small></span><span class="connect-arrow" aria-hidden="true">→</span></a>
+          <a class="connect-card" href="https://www.tiktok.com/@sk_.2004" target="_blank" rel="noopener noreferrer"><span class="connect-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="#ff2d55" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span><span class="connect-info"><strong>TikTok</strong><small>@sk_.2004</small></span><span class="connect-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS (simple) -->
+      <section id="howItWorks" style="margin-top: 48px; text-align: center;">
+        <p class="eyebrow">How it works</p>
+        <h2 style="font-size: var(--fs-h2); margin-bottom: 16px;">
+          Three simple steps
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; text-align: left;">
+          <div class="stat">
+            <h2>1. Pick a file</h2>
+            <p style="color: var(--text-2); font-size: var(--fs-sm);">
+              Select an MP4 or MOV video from your device.
+            </p>
+          </div>
+          <div class="stat">
+            <h2>2. We patch it</h2>
+            <p style="color: var(--text-2); font-size: var(--fs-sm);">
+              The duration atoms are doubled. No frames are touched.
+            </p>
+          </div>
+          <div class="stat">
+            <h2>3. Save & post</h2>
+            <p style="color: var(--text-2); font-size: var(--fs-sm);">
+              Download the stretched file and upload it to TikTok.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="visitor-counter"><span>👁 VISITORS</span><span class="vc-num" id="visitorCount">—</span></div>
+        <p>SK Video Tool · Stretch without re-encoding · Files never leave your browser</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      const $ = id => document.getElementById(id);
+      const fileInput = $('fileInput');
+      const resultArea = $('resultArea');
+      const origDurationEl = $('origDuration');
+      const newDurationEl = $('newDuration');
+      const strip = $('strip');
+      const msg = $('msg');
+      const downloadBtn = $('downloadBtn');
+
+      let resultBlob = null;
+      let resultName = '';
+
+      // ---- MP4/MOV parser (same logic as original) ----
+      function type(v, p) {
+        return String.fromCharCode(
+          v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3)
+        );
+      }
+
+      async function findMoov(file) {
+        let p = 0, moov;
+        while (p + 8 <= file.size) {
+          const v = new DataView(await file.slice(p, p + 16).arrayBuffer());
+          let n = v.getUint32(0);
+          const t = type(v, 4);
+          if (n === 1) n = Number(v.getBigUint64(8));
+          if (n === 0) n = file.size - p;
+          if (n < 8) break;
+          if (t === 'moof') throw Error('Fragmented MP4 is not supported yet.');
+          if (t === 'moov') moov = [p, p + n];
+          p += n;
+        }
+        if (!moov) throw Error('This does not look like an MP4 / MOV file.');
+        return moov;
+      }
+
+      function patch(v) {
+        let seconds = 0;
+        const x2 = p => {
+          const n = v.getUint32(p) * 2;
+          if (n > 4294967295) throw Error('Video is too long to double.');
+          v.setUint32(p, n);
+        };
+        const x2long = p => v.setBigUint64(p, v.getBigUint64(p) * 2n);
+
+        (function walk(s, e) {
+          for (let p = s; p + 8 <= e; ) {
+            const n = v.getUint32(p), t = type(v, p + 4), b = p + 8;
+            if (n < 8) throw Error('Unsupported file structure.');
+            const long = ['mvhd', 'tkhd', 'mdhd', 'elst'].includes(t) && v.getUint8(b) === 1;
+
+            if (['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts'].includes(t)) {
+              walk(b, p + n);
+            } else if (t === 'mvex') {
+              throw Error('Fragmented MP4 is not supported yet.');
+            } else if (t === 'mvhd') {
+              const d = long ? b + 24 : b + 16;
+              seconds = (long ? Number(v.getBigUint64(d)) : v.getUint32(d)) /
+                        v.getUint32(long ? b + 20 : b + 12);
+              (long ? x2long : x2)(d);
+            } else if (t === 'tkhd') {
+              long ? x2long(b + 28) : x2(b + 20);
+            } else if (t === 'mdhd') {
+              long ? x2long(b + 24) : x2(b + 16);
+            } else if (t === 'elst') {
+              for (let i = 0, q = b + 8; i < v.getUint32(b + 4); i++, q += long ? 20 : 12) {
+                if (long) {
+                  x2long(q);
+                  const m = v.getBigInt64(q + 8);
+                  if (m > 0n) v.setBigInt64(q + 8, m * 2n);
+                } else {
+                  x2(q);
+                  const m = v.getInt32(q + 4);
+                  if (m > 0) v.setInt32(q + 4, m * 2);
+                }
+              }
+            } else if (t === 'stts' || t === 'ctts') {
+              for (let i = 0, q = b + 8; i < v.getUint32(b + 4); i++, q += 8) {
+                t === 'stts' ? x2(q + 4) : v.setInt32(q + 4, v.getInt32(q + 4) * 2);
+              }
+            }
+            p += n;
+          }
+        })(0, v.byteLength);
+        return seconds;
+      }
+
+      // ---- UI handlers ----
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        resultBlob = null;
+        downloadBtn.hidden = true;
+        resultArea.hidden = true;
+        strip.classList.remove('on');
+
+        try {
+          msg.textContent = 'Processing…';
+          const [s, end] = await findMoov(file);
+          const buf = await file.slice(s, end).arrayBuffer();
+          const sec = patch(new DataView(buf));
+
+          resultBlob = new Blob([file.slice(0, s), buf, file.slice(end)], { type: 'video/mp4' });
+          
+          resultName = file.name.replace(/\.[^.]*$/, '') + '_slow2x.mp4';
+          origDurationEl.textContent = sec.toFixed(1) + ' s';
+          newDurationEl.textContent = (sec * 2).toFixed(1) + ' s';
+          resultArea.hidden = false;
+          strip.classList.add('on');
+          downloadBtn.hidden = false;
+          msg.textContent = 'Done. Download, upload to TikTok, then set speed to 2x.';
+        } catch (err) {
+          resultArea.hidden = false;
+          msg.textContent = err.message;
+        }
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (!resultBlob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(resultBlob);
+        a.download = resultName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      });
+    })();
+  </script>
+<script>
+(async()=>{const el=document.getElementById('visitorCount');
+try{const r=await fetch('https://api.counterapi.dev/v1/sk-video-tool/pageviews/up',{cache:'no-store'});const d=await r.json();const n=d.count??d.value??d.total;if(r.ok&&n>0){el.textContent=n.toLocaleString();return}}catch(_){}
+try{const k='sk_video_tool_views',n=(+localStorage.getItem(k)||0)+1;localStorage.setItem(k,n);el.textContent=n;el.title='Local device count'}catch(_){}})();
+</script>
+</body>
+</html>
