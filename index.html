@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slow 2x</title>
+<meta name="claude:search" content="SK Video Tool is a browser tool that stretches an MP4 or MOV video to twice its length without re-encoding, like ffmpeg -itsscale 2. Pick a video, convert, save. Burmese interface.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef1f6;--ink:#14213d;--card:#fff;--hi:#ffb000;--mute:#5b6478}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101828;--ink:#eef1f6;--card:#1c2740;--mute:#a7b0c4}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101828;--ink:#eef1f6;--card:#1c2740;--mute:#a7b0c4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 "Noto Sans Myanmar",sans-serif}
+main{max-width:480px;margin:auto;padding:24px 18px}
+h1{font-size:36px;line-height:1.2;margin:0}
+p{margin:8px 0;color:var(--mute)}
+.strip{height:34px;border-radius:4px;margin:6px 0;background:repeating-linear-gradient(90deg,var(--hi) 0 14px,transparent 14px 18px);width:50%;transition:width .6s}
+#out.on{width:100%}
+label,button{display:block;width:100%;text-align:center;border-radius:10px;padding:14px;margin-top:14px;font:700 16px/1.6 "Noto Sans Myanmar",sans-serif}
+label{border:2px dashed var(--ink);background:var(--card);cursor:pointer;overflow-wrap:anywhere}
+input{position:absolute;opacity:0;width:1px;height:1px}
+input:focus-visible+label,button:focus-visible{outline:3px solid var(--hi)}
+button{border:0;background:var(--hi);color:#14213d;cursor:pointer}
+button[hidden]{display:none}
+#msg{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.strip{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>SK Video Tool</h1>
+<p>TikTok အတွက် video ပြင်ဆင်ပေးတယ်</p>
+<p><strong>SK မှ ထုတ်ထားသည်</strong></p>
+<p>Video ကို ပြန် encode မလုပ်ဘဲ ကြာချိန် ၂ ဆ ဆွဲဆန့်ပေးတယ်။ ဖိုင်က မင်းဖုန်းထဲကနေ ဘယ်ကိုမှ မထွက်ဘူး။</p>
+<p id="a">မူရင်း</p><div class="strip"></div>
+<p id="b">ထွက်လာမယ့်ဟာ</p><div class="strip" id="out"></div>
+<input type="file" id="f" accept="video/mp4,video/quicktime,.mp4,.mov"><label for="f" id="l">Video ရွေး (MP4 / MOV)</label>
+<button id="s" hidden>Video သိမ်း</button>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let result,name;
+const dl=window.claude&&window.claude.use?window.claude.use('downloads'):null;
+const type=(v,p)=>String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3));
+
+async function findMoov(file){
+  let p=0,moov;
+  while(p+8<=file.size){
+    const v=new DataView(await file.slice(p,p+16).arrayBuffer());
+    let n=v.getUint32(0);const t=type(v,4);
+    if(n===1)n=Number(v.getBigUint64(8));
+    if(n===0)n=file.size-p;
+    if(n<8)break;
+    if(t==='moof')throw Error('fragmented MP4 ကို မရသေးဘူး။');
+    if(t==='moov')moov=[p,p+n];
+    p+=n;
+  }
+  if(!moov)throw Error('MP4 / MOV ဖိုင် မဟုတ်ဘူး ထင်တယ်။');
+  return moov;
+}
+
+function patch(v){
+  let seconds=0;
+  const x2=p=>{const n=v.getUint32(p)*2;if(n>4294967295)throw Error('video အရမ်းရှည်နေတယ်။');v.setUint32(p,n)};
+  const x2long=p=>v.setBigUint64(p,v.getBigUint64(p)*2n);
+  (function walk(s,e){
+    for(let p=s;p+8<=e;){
+      const n=v.getUint32(p),t=type(v,p+4),b=p+8;
+      if(n<8)throw Error('ဒီဖိုင်ပုံစံကို ဖတ်မရဘူး။');
+      const long=['mvhd','tkhd','mdhd','elst'].includes(t)&&v.getUint8(b)===1;
+      if(['moov','trak','mdia','minf','stbl','edts'].includes(t))walk(b,p+n);
+      else if(t==='mvex')throw Error('fragmented MP4 ကို မရသေးဘူး။');
+      else if(t==='mvhd'){
+        const d=long?b+24:b+16;
+        seconds=(long?Number(v.getBigUint64(d)):v.getUint32(d))/v.getUint32(long?b+20:b+12);
+        (long?x2long:x2)(d);
+      }
+      else if(t==='tkhd')long?x2long(b+28):x2(b+20);
+      else if(t==='mdhd')long?x2long(b+24):x2(b+16);
+      else if(t==='elst'){
+        for(let i=0,q=b+8;i<v.getUint32(b+4);i++,q+=long?20:12){
+          if(long){x2long(q);const m=v.getBigInt64(q+8);if(m>0n)v.setBigInt64(q+8,m*2n)}
+          else{x2(q);const m=v.getInt32(q+4);if(m>0)v.setInt32(q+4,m*2)}
+        }
+      }
+      else if(t==='stts'||t==='ctts'){
+        for(let i=0,q=b+8;i<v.getUint32(b+4);i++,q+=8)
+          t==='stts'?x2(q+4):v.setInt32(q+4,v.getInt32(q+4)*2);
+      }
+      p+=n;
+    }
+  })(0,v.byteLength);
+  return seconds;
+}
+
+$('f').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  result=null;$('s').hidden=true;$('out').classList.remove('on');
+  $('l').textContent=file.name;$('msg').textContent='လုပ်နေတယ်…';
+  try{
+    const [s,end]=await findMoov(file);
+    const buf=await file.slice(s,end).arrayBuffer();
+    const sec=patch(new DataView(buf));
+    result=new Blob([file.slice(0,s),buf,file.slice(end)],{type:'video/mp4'});
+    name=file.name.replace(/\.[^.]*$/,'')+'_slow2x.mp4';
+    $('a').textContent='မူရင်း '+sec.toFixed(1)+' စက္ကန့်';
+    $('b').textContent='ထွက်လာမယ့်ဟာ '+(sec*2).toFixed(1)+' စက္ကန့်';
+    $('out').classList.add('on');$('s').hidden=false;
+    $('msg').textContent='ရပြီ။ သိမ်းပြီး TikTok appမှာတိုက်ရိုက်တင်ပါ';
+  }catch(err){$('msg').textContent=err.message}
+};
+
+$('s').onclick=async()=>{
+  if(!result)return;
+  if(!dl){
+    const a=document.createElement('a');a.href=URL.createObjectURL(result);a.download=name;a.click();
+    return;
+  }
+  const d=await dl;
+  if(!d){$('msg').textContent='ဒီနေရာကနေ သိမ်းလို့မရဘူး။';return}
+  try{await d.save({filename:name,data:result});$('msg').textContent='သိမ်းပြီးပြီ။'}
+  catch(err){$('msg').textContent=err.code==='host_unavailable'?'ဒီ app ထဲမှာ သိမ်းမရဘူး။ Browser နဲ့ ဖွင့်ကြည့်။':'မသိမ်းရသေးဘူး။ ထပ်နှိပ်ကြည့်။'}
+};
+</script>
+</body>
+</html>
