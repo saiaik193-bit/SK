@@ -415,8 +415,6 @@
     .connect-info strong{display:block}
     .connect-info small{display:block;font:var(--fs-xs) var(--font-mono);color:var(--text-3)}
     .connect-arrow{color:var(--blue-300);font-size:1.2rem}
-    .visitor-counter{display:inline-flex;gap:10px;padding:8px 18px;background:var(--blue-wash);border:1px solid var(--tint-line);border-radius:var(--r-pill);margin-bottom:14px;font-family:var(--font-mono)}
-    .vc-num{color:var(--blue-300);font-weight:600}
   </style>
 </head>
 <body>
@@ -513,6 +511,13 @@
         </div>
       </section>
 
+      <section id="guide" style="margin-top: 48px; text-align: center;">
+        <p class="eyebrow">Tutorial</p>
+        <h2 style="font-size: var(--fs-h2); margin-bottom: 16px;">အသုံးပြုနည်း</h2>
+        <video src="guide.mp4#t=1" controls playsinline preload="metadata"
+          style="display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #000;"></video>
+      </section>
+
       <!-- HOW IT WORKS (simple) -->
       <section id="howItWorks" style="margin-top: 48px; text-align: center;">
         <p class="eyebrow">How it works</p>
@@ -542,7 +547,6 @@
       </section>
 
       <footer class="footer">
-        <div class="visitor-counter"><span>👁 VISITORS</span><span class="vc-num" id="visitorCount">—</span></div>
         <p>SK Video Tool · Stretch without re-encoding · Files never leave your browser</p>
       </footer>
     </main>
@@ -680,10 +684,5 @@
       });
     })();
   </script>
-<script>
-(async()=>{const el=document.getElementById('visitorCount');
-try{const r=await fetch('https://api.counterapi.dev/v1/sk-video-tool/pageviews/up',{cache:'no-store'});const d=await r.json();const n=d.count??d.value??d.total;if(r.ok&&n>0){el.textContent=n.toLocaleString();return}}catch(_){}
-try{const k='sk_video_tool_views',n=(+localStorage.getItem(k)||0)+1;localStorage.setItem(k,n);el.textContent=n;el.title='Local device count'}catch(_){}})();
-</script>
 </body>
 </html>
