@@ -676,4 +676,481 @@
         filter: none !important;
       }
       .brand-mark, .dropzone, .dropzone-icon { animation: none !important; }
-      .home-hero .accent { animation: none !important; 
+      .home-hero .accent { animation: none !important; background-position: 0 50%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Vanta Birds 3D background -->
+  <div id="vanta-bg" aria-hidden="true"></div>
+  <!-- Mouse glow -->
+  <div class="mouse-glow" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-mark">SK</span>
+        <span>SK Video Tool</span>
+      </a>
+      <span class="topbar-badge">No re-encode · 2× duration</span>
+    </header>
+
+    <main class="app-main">
+      <!-- HERO -->
+      <section class="home-hero">
+        <div class="home-hero-copy">
+          <h1>
+            Stretch your video to <span class="accent">2× duration</span>
+            <br>without re-encoding
+          </h1>
+          <p class="home-intro">
+            SK Video Tool doubles the length of your MP4 or MOV file while keeping every original frame.
+            The file never leaves your device.
+          </p>
+          <div class="hero-actions">
+            <a href="#patchSection" class="btn btn-primary">
+              <span>⚡</span> Process a video
+            </a>
+            <a href="#connect" class="btn btn-ghost">
+              Follow SK
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="home-stats reveal">
+        <article class="stat">
+          <h2>Video duration</h2>
+          <p class="stat-num">2×</p>
+          <small>Exactly doubled</small>
+        </article>
+        <article class="stat">
+          <h2>Re-encoding</h2>
+          <p class="stat-num">None</p>
+          <small>Original frames kept</small>
+        </article>
+        <article class="stat">
+          <h2>Privacy</h2>
+          <p class="stat-num">100%</p>
+          <small>File stays on device</small>
+        </article>
+      </section>
+
+      <!-- PROCESS SECTION -->
+      <section class="patch-panel reveal" id="patchSection">
+        <h1 class="patch-title">
+          Get your video ready for <span class="accent">TikTok</span>
+        </h1>
+        <p class="patch-sub">
+          Pick an MP4 or MOV file. SK doubles its duration by patching the container — no re-encoding, no quality loss.
+        </p>
+
+        <!-- DROPZONE -->
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="video/mp4,video/quicktime,.mp4,.mov">
+          <span class="dropzone-icon">📁</span>
+          <strong id="dropLabel">Choose a video file</strong>
+          <small>MP4 or MOV · Max size depends on your device</small>
+        </div>
+
+        <!-- RESULT AREA -->
+        <div class="result-area" id="resultArea" hidden>
+          <div class="result-row">
+            <span class="result-label">Original duration: <strong id="origDuration">—</strong></span>
+            <span class="result-label">Stretched duration: <strong id="newDuration">—</strong></span>
+          </div>
+          <div class="strip" id="strip"></div>
+          <div class="success-row">
+            <svg class="check" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" pathLength="100"/>
+              <path d="M7 12l3.5 3.5L17 9" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
+            </svg>
+            <span>Ready to save</span>
+          </div>
+          <p class="msg" id="msg" role="status"></p>
+          <button class="btn btn-primary download-btn" id="downloadBtn" hidden>
+            💾 Save stretched video
+          </button>
+        </div>
+      </section>
+
+      <!-- CONNECT -->
+      <section class="connect-section reveal" id="connect">
+        <p class="eyebrow">Follow / Contact</p>
+        <h2>SK နဲ့ ချိတ်ဆက်ပါ</h2>
+        <p class="sub">မေးခွန်းများ၊ feedback သို့မဟုတ် update အသစ်များအတွက် ဆက်သွယ်ပါ။</p>
+        <div class="connect-grid">
+          <a class="connect-card" href="https://t.me/Sk_2004p" target="_blank" rel="noopener noreferrer">
+            <span class="connect-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" fill="#26A5E4"/>
+                <path fill="#fff" d="M5 11.8l12-4.9c.7-.3 1.2.2 1 1.2l-1.9 9c-.1.7-.6.8-1.1.5l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3 5.500-5c.2-.2 0-.3-.4-.1l-6.800 4.3-2.9-.9c-.6-.2-.6-.6.5-.6z"/>
+              </svg>
+            </span>
+            <span class="connect-info">
+              <strong>Telegram</strong>
+              <small>@Sk_2004p</small>
+            </span>
+            <span class="connect-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="connect-card" href="https://www.tiktok.com/@sk_.2004" target="_blank" rel="noopener noreferrer">
+            <span class="connect-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="#ff2d55" aria-hidden="true">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+              </svg>
+            </span>
+            <span class="connect-info">
+              <strong>TikTok</strong>
+              <small>@sk_.2004</small>
+            </span>
+            <span class="connect-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- GUIDE VIDEO -->
+      <section id="guide" class="guide-section reveal">
+        <p class="eyebrow">Tutorial</p>
+        <h2 style="font-size: var(--fs-h2); margin-bottom: 16px;">အသုံးပြုနည်း</h2>
+        <video src="guide.mp4#t=1" controls playsinline preload="metadata"
+          style="display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #000;"></video>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="howItWorks" class="how-section reveal">
+        <p class="eyebrow">How it works</p>
+        <h2 style="font-size: var(--fs-h2); margin-bottom: 16px;">Three simple steps</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; text-align: left;">
+          <div class="stat">
+            <h2>1. Pick a file</h2>
+            <p style="color: var(--text-2); font-size: var(--fs-sm);">
+              Select an MP4 or MOV video from your device.
+            </p>
+          </div>
+          <div class="stat">
+            <h2>2. We patch it</h2>
+            <p style="color: var(--text-2); font-size: var(--fs-sm);">
+              The duration atoms are doubled. No frames are touched.
+            </p>
+          </div>
+          <div class="stat">
+            <h2>3. Save & post</h2>
+            <p style="color: var(--text-2); font-size: var(--fs-sm);">
+              Download the stretched file and upload it to TikTok.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>SK Video Tool · Stretch without re-encoding · Files never leave your browser</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Three.js + Vanta Birds -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.birds.min.js"></script>
+  <script>
+    /* ===== VANTA BIRDS 3D BACKGROUND ===== */
+    if (window.VANTA) {
+      VANTA.BIRDS({
+        el: "#vanta-bg",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        backgroundColor: 0x050911,
+        color1: 0x8fb2ff,
+        color2: 0x66d9ff,
+        colorMode: "lerp",
+        birdSize: 1.20,
+        wingSpan: 22.00,
+        speedLimit: 5.00,
+        separation: 20.00,
+        alignment: 20.00,
+        cohesion: 20.00,
+        quantity: 4.00
+      });
+    }
+
+    /* ===== SK VIDEO TOOL — animations + logic ===== */
+    (function() {
+      const $ = id => document.getElementById(id);
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------- 1. Mouse glow follow ---------- */
+      const glow = document.querySelector('.mouse-glow');
+      let gx = 0, gy = 0, tgx = 0, tgy = 0;
+      document.addEventListener('mousemove', e => {
+        tgx = e.clientX; tgy = e.clientY;
+        if (!document.body.classList.contains('has-mouse')) {
+          gx = tgx; gy = tgy;
+          document.body.classList.add('has-mouse');
+        }
+      }, { passive: true });
+      if (!reduceMotion && glow) {
+        (function loop() {
+          gx += (tgx - gx) * 0.12;
+          gy += (tgy - gy) * 0.12;
+          glow.style.transform = `translate(${gx - 260}px, ${gy - 260}px)`;
+          requestAnimationFrame(loop);
+        })();
+      }
+
+      /* ---------- 2. Magnetic buttons + ripple ---------- */
+      document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('mousemove', e => {
+          const r = btn.getBoundingClientRect();
+          const x = (e.clientX - r.left - r.width / 2) * 0.15;
+          const y = (e.clientY - r.top - r.height / 2) * 0.15;
+          btn.style.setProperty('--mx', x + 'px');
+          btn.style.setProperty('--my', y + 'px');
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.setProperty('--mx', '0px');
+          btn.style.setProperty('--my', '0px');
+        });
+        btn.addEventListener('click', e => {
+          if (reduceMotion) return;
+          const r = btn.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          ripple.className = 'ripple';
+          ripple.style.left = (e.clientX - r.left) + 'px';
+          ripple.style.top = (e.clientY - r.top) + 'px';
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 700);
+        });
+      });
+
+      /* ---------- 3. Scroll reveal ---------- */
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+      /* ---------- 4. Confetti burst ---------- */
+      function burstConfetti(x, y) {
+        if (reduceMotion) return;
+        const canvas = document.createElement('canvas');
+        canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999';
+        document.body.appendChild(canvas);
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        const ctx = canvas.getContext('2d');
+        const colors = ['#8fb2ff', '#66d9ff', '#bcd0ff', '#ff2d55', '#26A5E4', '#3ddba7', '#fff'];
+        const parts = [];
+        for (let i = 0; i < 70; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 4 + Math.random() * 8;
+          parts.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: 3 + Math.random() * 5,
+            life: 1,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.4,
+          });
+        }
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
+          for (const p of parts) {
+            if (p.life <= 0) continue;
+            alive++;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.vx *= 0.99;
+            p.life -= 0.014;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.7);
+            ctx.restore();
+          }
+          if (alive > 0) requestAnimationFrame(tick);
+          else canvas.remove();
+        }
+        tick();
+      }
+
+      /* ---------- 5. Count-up ---------- */
+      function countUp(el, target, dur = 900) {
+        if (reduceMotion) { el.textContent = target.toFixed(1) + ' s'; return; }
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min((now - start) / dur, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = (target * eased).toFixed(1) + ' s';
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* ---------- 6. MP4 patch logic (unchanged) ---------- */
+      const fileInput = $('fileInput');
+      const resultArea = $('resultArea');
+      const origDurationEl = $('origDuration');
+      const newDurationEl = $('newDuration');
+      const strip = $('strip');
+      const msg = $('msg');
+      const downloadBtn = $('downloadBtn');
+      const dropLabel = $('dropLabel');
+
+      let resultBlob = null;
+      let resultName = '';
+
+      function type(v, p) {
+        return String.fromCharCode(
+          v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3)
+        );
+      }
+
+      async function findMoov(file) {
+        let p = 0, moov;
+        while (p + 8 <= file.size) {
+          const v = new DataView(await file.slice(p, p + 16).arrayBuffer());
+          let n = v.getUint32(0);
+          const t = type(v, 4);
+          if (n === 1) n = Number(v.getBigUint64(8));
+          if (n === 0) n = file.size - p;
+          if (n < 8) break;
+          if (t === 'moof') throw Error('Fragmented MP4 is not supported yet.');
+          if (t === 'moov') moov = [p, p + n];
+          p += n;
+        }
+        if (!moov) throw Error('This does not look like an MP4 / MOV file.');
+        return moov;
+      }
+
+      function patch(v) {
+        let seconds = 0;
+        const x2 = p => {
+          const n = v.getUint32(p) * 2;
+          if (n > 4294967295) throw Error('Video is too long to double.');
+          v.setUint32(p, n);
+        };
+        const x2long = p => v.setBigUint64(p, v.getBigUint64(p) * 2n);
+
+        (function walk(s, e) {
+          for (let p = s; p + 8 <= e; ) {
+            const n = v.getUint32(p), t = type(v, p + 4), b = p + 8;
+            if (n < 8) throw Error('Unsupported file structure.');
+            const long = ['mvhd', 'tkhd', 'mdhd', 'elst'].includes(t) && v.getUint8(b) === 1;
+
+            if (['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts'].includes(t)) {
+              walk(b, p + n);
+            } else if (t === 'mvex') {
+              throw Error('Fragmented MP4 is not supported yet.');
+            } else if (t === 'mvhd') {
+              const d = long ? b + 24 : b + 16;
+              seconds = (long ? Number(v.getBigUint64(d)) : v.getUint32(d)) /
+                        v.getUint32(long ? b + 20 : b + 12);
+              (long ? x2long : x2)(d);
+            } else if (t === 'tkhd') {
+              long ? x2long(b + 28) : x2(b + 20);
+            } else if (t === 'mdhd') {
+              long ? x2long(b + 24) : x2(b + 16);
+            } else if (t === 'elst') {
+              for (let i = 0, q = b + 8; i < v.getUint32(b + 4); i++, q += long ? 20 : 12) {
+                if (long) {
+                  x2long(q);
+                  const m = v.getBigInt64(q + 8);
+                  if (m > 0n) v.setBigInt64(q + 8, m * 2n);
+                } else {
+                  x2(q);
+                  const m = v.getInt32(q + 4);
+                  if (m > 0) v.setInt32(q + 4, m * 2);
+                }
+              }
+            } else if (t === 'stts' || t === 'ctts') {
+              for (let i = 0, q = b + 8; i < v.getUint32(b + 4); i++, q += 8) {
+                t === 'stts' ? x2(q + 4) : v.setInt32(q + 4, v.getInt32(q + 4) * 2);
+              }
+            }
+            p += n;
+          }
+        })(0, v.byteLength);
+        return seconds;
+      }
+
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        resultBlob = null;
+        downloadBtn.hidden = true;
+        resultArea.hidden = true;
+        resultArea.classList.remove('show');
+        strip.classList.remove('on');
+
+        dropLabel.textContent = file.name;
+
+        try {
+          msg.textContent = 'Processing…';
+          msg.classList.remove('err');
+          const [s, end] = await findMoov(file);
+          const buf = await file.slice(s, end).arrayBuffer();
+          const sec = patch(new DataView(buf));
+
+          resultBlob = new Blob([file.slice(0, s), buf, file.slice(end)], { type: 'video/mp4' });
+
+          resultName = file.name.replace(/\.[^.]*$/, '') + '_slow2x.mp4';
+
+          resultArea.hidden = false;
+          resultArea.classList.add('show');
+
+          countUp(origDurationEl, sec, 900);
+          countUp(newDurationEl, sec * 2, 900);
+
+          setTimeout(() => strip.classList.add('on'), 100);
+          downloadBtn.hidden = false;
+          msg.textContent = 'Done. Download, upload to TikTok, then set speed to 2x.';
+
+          // Confetti after result slides in
+          setTimeout(() => {
+            const rect = resultArea.getBoundingClientRect();
+            burstConfetti(rect.left + rect.width / 2, rect.top + 60);
+          }, 500);
+
+        } catch (err) {
+          resultArea.hidden = false;
+          resultArea.classList.add('show');
+          msg.textContent = err.message;
+          msg.classList.add('err');
+        }
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (!resultBlob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(resultBlob);
+        a.download = resultName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      });
+    })();
+  </script>
+</body>
+</html>
