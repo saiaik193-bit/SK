@@ -756,12 +756,6 @@
           <small>MP4 or MOV · Max size depends on your device</small>
         </div>
 
-        <fieldset id="qualityBox" style="border:0;padding:0;margin:20px 0 0;display:grid;gap:10px">
-          <legend style="margin-bottom:10px">Video မရွေးခင် ပုံစံရွေးပါ</legend>
-          <label style="display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--blue-300);border-radius:var(--r-md);cursor:pointer"><input type="radio" name="quality" value="tt"><span><strong>TikTok HD</strong><br><small style="color:var(--text-2)">1080p၊ quality မြင့် (TikTok တင်ရန်)</small></span></label>
-          <label style="display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line-strong);border-radius:var(--r-md);cursor:pointer"><input type="radio" name="quality" value="" checked><span><strong>မူရင်းအတိုင်း</strong><br><small style="color:var(--text-2)">Re-encode မလုပ်ပါ (အမြန်ဆုံး)</small></span></label>
-        </fieldset>
-
         <!-- RESULT AREA -->
         <div class="result-area" id="resultArea" hidden>
           <div class="result-row">
@@ -776,10 +770,6 @@
                 stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
             </svg>
             <span>Ready to save</span>
-          </div>
-          <div id="prog" hidden style="margin-top:14px">
-            <div style="height:10px;border-radius:99px;background:var(--drop);overflow:hidden"><div id="progBar" style="height:100%;width:0;background:linear-gradient(90deg,#8fb2ff,#66d9ff)"></div></div>
-            <p id="progText" style="margin-top:8px;font:var(--fs-sm) var(--font-mono);color:var(--text-2)"></p>
           </div>
           <p class="msg" id="msg" role="status"></p>
           <button class="btn btn-primary download-btn" id="downloadBtn" hidden>
@@ -863,7 +853,6 @@
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
   <!-- Three.js + Vanta Birds -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.birds.min.js"></script>
@@ -1104,35 +1093,8 @@
         return seconds;
       }
 
-      let ff;
-      async function compress(file, crf) {
-        msg.textContent = 'Loading compressor…';
-        if (!window.FFmpeg) throw Error('Compressor could not load. Check your internet.');
-        if (!ff) ff = FFmpeg.createFFmpeg({ mainName: 'main', corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js' });
-        if (!ff.isLoaded()) await ff.load();
-        msg.textContent = 'Compressing…';
-        const start = Date.now();
-        $('prog').hidden = false;
-        $('progBar').style.width = '0';
-        $('progText').textContent = '0%';
-        ff.setProgress(({ ratio }) => {
-          if (!(ratio > 0 && ratio <= 1)) return;
-          const sec = (Date.now() - start) / 1000;
-          const eta = Math.ceil(sec * (1 - ratio) / ratio);
-          $('progBar').style.width = ratio * 100 + '%';
-          $('progText').textContent = Math.round(ratio * 100) + '% · ' + (file.size * ratio / 1048576 / Math.max(sec, 0.1)).toFixed(2) + ' MB/s · ကျန်ချိန် ' + Math.floor(eta / 60) + 'm ' + (eta % 60) + 's';
-        });
-        ff.FS('writeFile', 'in.mp4', await FFmpeg.fetchFile(file));
-        try {
-          await ff.run('-i', 'in.mp4', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', crf === 'tt' ? '18' : crf, ...(crf === 'tt' ? ['-vf', "scale='if(gt(iw,ih),-2,min(1080,iw))':'if(gt(iw,ih),min(1080,ih),-2)'", '-maxrate', '15M', '-bufsize', '30M'] : []), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', 'out.mp4');
-          return new Blob([ff.FS('readFile', 'out.mp4').buffer], { type: 'video/mp4' });
-        } finally {
-          for (const f of ['in.mp4', 'out.mp4']) try { ff.FS('unlink', f); } catch (_) {}
-        }
-      }
-
       fileInput.addEventListener('change', async (e) => {
-        let file = e.target.files[0];
+        const file = e.target.files[0];
         if (!file) return;
 
         resultBlob = null;
@@ -1146,16 +1108,6 @@
         try {
           msg.textContent = 'Processing…';
           msg.classList.remove('err');
-          let note = '';
-          const crf = document.querySelector('input[name="quality"]:checked').value;
-          if (crf) {
-            resultArea.hidden = false;
-            $('qualityBox').disabled = fileInput.disabled = true;
-            const before = file.size;
-            file = new File([await compress(file, crf)], file.name, { type: 'video/mp4' });
-            note = ' Size: ' + (before / 1048576).toFixed(2) + ' MB → ' + (file.size / 1048576).toFixed(2) + ' MB.';
-            msg.textContent = 'Processing…';
-          }
           const [s, end] = await findMoov(file);
           const buf = await file.slice(s, end).arrayBuffer();
           const sec = patch(new DataView(buf));
@@ -1172,7 +1124,7 @@
 
           setTimeout(() => strip.classList.add('on'), 100);
           downloadBtn.hidden = false;
-          msg.textContent = 'Done. Download, upload to TikTok, then set speed to 2x.' + note;
+          msg.textContent = 'Done. Download, upload to TikTok, then set speed to 2x.';
 
           // Confetti after result slides in
           setTimeout(() => {
@@ -1186,9 +1138,6 @@
           msg.textContent = err.message;
           msg.classList.add('err');
         }
-        $('qualityBox').disabled = fileInput.disabled = false;
-        $('prog').hidden = true;
-        fileInput.value = '';
       });
 
       downloadBtn.addEventListener('click', () => {
