@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="my" data-theme="dark">
 <head>
   <meta charset="UTF-8">
@@ -551,6 +551,23 @@
       </section>
 
       <!-- PROCESS SECTION -->
+      <section class="patch-panel" style="margin-bottom:32px;text-align:center">
+  <h2>Enhanced</h2>
+  <p style="color:var(--blue-300);margin-top:4px">Adapted for TikTok</p>
+  <p style="color:var(--text-2);margin:8px 0 16px">Max 200 MB</p>
+  <div class="dropzone" id="tsDrop">
+    <input type="file" id="tsInput" accept="video/mp4,video/quicktime,.mp4,.mov" aria-label="Choose video">
+    <span class="dropzone-icon" aria-hidden="true">📁</span>
+    <strong id="tsName">Choose video</strong>
+    <small style="display:block">Drag a file here or click to choose</small>
+    <small style="display:block">MP4, MOV</small>
+  </div>
+  <progress id="tsBar" max="100" value="0" hidden style="display:block;width:100%;height:12px;margin-top:14px;accent-color:#5b8cff"></progress>
+  <p id="tsMsg" role="status" style="margin:12px 0"></p>
+  <a id="tsSave" class="btn btn-primary" hidden>💾 Save TS video</a>
+  <p style="margin-top:16px"><a href="https://www.tiktok.com/tiktokstudio/content" target="_blank" rel="noopener noreferrer">TikTok Studio မှာ တင်ရန် → tiktok.com/tiktokstudio/content</a></p>
+</section>
+
       <section class="patch-panel reveal" id="patchSection">
         <h1 class="patch-title">
           Get your video ready for <span class="accent">TikTok</span>
@@ -670,22 +687,32 @@
         </div>
       </section>
 
-      <section class="patch-panel" style="margin-top:32px;text-align:center">
-  <h2>TS Re-encode</h2>
-  <p style="color:var(--text-2);margin:8px 0 16px">Video ကို မပြောင်းဘဲ audio ကို AAC 128k ပြောင်းပြီး MPEG-TS (.mp4 နာမည်) ထုတ်ပါမယ်။ 2× မလုပ်ပါ။</p>
-  <input type="file" id="tsInput" accept="video/*,.mp4,.mov">
-  <progress id="tsBar" max="100" value="0" hidden style="display:block;width:100%;height:12px;margin-top:14px;accent-color:#5b8cff"></progress>
-  <p id="tsMsg" role="status" style="margin:12px 0"></p>
-  <a id="tsSave" class="btn btn-primary" hidden>💾 Save TS video</a>
-</section>
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
 <script>
 (() => {
   const input = document.getElementById('tsInput'), msg = document.getElementById('tsMsg'), save = document.getElementById('tsSave'), bar = document.getElementById('tsBar');
   let ff;
+  const zone = document.getElementById('tsDrop'), nameEl = document.getElementById('tsName');
+  ['dragenter', 'dragover'].forEach(t => zone.addEventListener(t, e => {
+    e.preventDefault();
+    if (!input.disabled) zone.classList.add('dragging');
+  }));
+  zone.addEventListener('dragleave', e => {
+    if (!zone.contains(e.relatedTarget)) zone.classList.remove('dragging');
+  });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragging');
+    if (input.disabled || !e.dataTransfer.files.length) return;
+    input.files = e.dataTransfer.files;
+    input.dispatchEvent(new Event('change'));
+  });
   input.addEventListener('change', async () => {
     const file = input.files[0];
     if (!file) return;
+    if (!/\.(mp4|mov)$/i.test(file.name) && !['video/mp4', 'video/quicktime'].includes(file.type)) { msg.textContent = 'MP4 သို့မဟုတ် MOV ဖိုင်သာ လက်ခံပါတယ်။'; save.hidden = true; input.value = ''; return; }
+    nameEl.textContent = file.name;
+    if (file.size > 200 * 1048576) { msg.textContent = 'ဖိုင်ကြီးလွန်းပါတယ်။ Max 200 MB ပါ။'; save.hidden = true; input.value = ''; return; }
     input.disabled = true;
     save.hidden = true;
     try {
